@@ -1,0 +1,43 @@
+apiVersion: pockets.dev/v1alpha2
+kind: Pocket
+metadata:
+  id: immich
+  name: "Immich"
+  version: "0.1.0"
+  description: High-performance self-hosted photo and video management solution.
+compatibility:
+  architectures: [arm64, amd64]
+  runtimePreference: docker
+compose:
+  file: docker-compose.yml
+  entrypoint:
+    service: immich-server
+    port: 2283
+    healthcheck: /api/server/ping
+  volumeBindings:
+    immich-library:
+      type: user-selected
+      backupPolicy: manual
+    postgres-data:
+      type: managed
+      backupPolicy: auto
+    model-cache:
+      type: managed
+      backupPolicy: exclude
+runtimeVariables:
+  - name: DB_PASSWORD
+    kind: secret
+    required: true
+    purpose: PostgreSQL database password (alphanumeric A-Za-z0-9 recommended by Immich)
+  - name: DB_USERNAME
+    kind: plain
+    purpose: PostgreSQL database username (defaults to postgres)
+  - name: DB_DATABASE_NAME
+    kind: plain
+    purpose: PostgreSQL database name (defaults to immich)
+  - name: TZ
+    kind: plain
+    purpose: IANA timezone identifier for container logs and timestamps (defaults to Etc/UTC)
+  - name: IMMICH_VERSION
+    kind: plain
+    purpose: Immich container image tag to run (defaults to release)
