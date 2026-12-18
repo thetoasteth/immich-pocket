@@ -3,7 +3,7 @@ kind: Pocket
 metadata:
   id: immich
   name: "Immich"
-  version: "0.1.0"
+  version: "4.0.0"
   description: High-performance self-hosted photo and video management solution.
 compatibility:
   architectures: [arm64, amd64]
@@ -24,6 +24,9 @@ compose:
     model-cache:
       type: managed
       backupPolicy: exclude
+    server-cache:
+      type: managed
+      backupPolicy: exclude
 runtimeVariables:
   - name: DB_PASSWORD
     kind: secret
@@ -40,4 +43,4 @@ runtimeVariables:
     purpose: IANA timezone identifier for container logs and timestamps (defaults to Etc/UTC)
   - name: IMMICH_VERSION
     kind: plain
-    purpose: Immich container image tag to run (defaults to release)
+    purpose: Immich container image tag to run (defaults to v4.0.0)

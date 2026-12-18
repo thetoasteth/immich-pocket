@@ -37,7 +37,7 @@ Configure these in Pockets under **Runtime variables** (never commit a `.env` fi
 | `DB_USERNAME` | Plain | No | `postgres` | PostgreSQL database username |
 | `DB_DATABASE_NAME` | Plain | No | `immich` | PostgreSQL database name |
 | `TZ` | Plain | No | `Etc/UTC` | IANA timezone identifier for container logs and timestamps |
-| `IMMICH_VERSION` | Plain | No | `release` | Immich container image tag (e.g. `release` or a pinned tag like `v2.1.0`) |
+| `IMMICH_VERSION` | Plain | No | `v4.0.0` | Immich container image tag (defaults to `v4.0.0`, or override with a tag like `v4`) |
 
 ## Services & Memory Defaults
 
@@ -45,9 +45,9 @@ Defined in [`docker-compose.yml`](./docker-compose.yml) and [`pocket.yaml`](./po
 
 | Service | Image | Default Memory Limit | Notes |
 | --- | --- | --- | --- |
-| `immich-server` | `ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}` | `4g` | Primary web & API entrypoint on port `2283` (`/api/server/ping`) |
-| `immich-machine-learning` | `ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}` | `4g` | Smart search, facial recognition, and ML inference |
-| `database` | `ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0` | `2g` | PostgreSQL with VectorChord/pgvectors (`shm_size: 128mb`) |
+| `immich-server` | `ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v4.0.0}` | `4g` | Primary web & API entrypoint on port `2283` (`/api/server/ping`) |
+| `immich-machine-learning` | `ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v4.0.0}` | `4g` | Smart search, facial recognition, and ML inference (`v2` models by default) |
+| `database` | `ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade` | `2g` | PostgreSQL 19 with VectorChord 1.5.0 (`-upgrade` migrates PG 14–18 automatically; `shm_size: 128mb`) |
 | `redis` | `docker.io/valkey/valkey:9` | `512m` | Valkey job queue and cache |
 
 ## Persistent Volumes
@@ -57,6 +57,14 @@ Defined in [`docker-compose.yml`](./docker-compose.yml) and [`pocket.yaml`](./po
 | `immich-library` | `user-selected` | `manual` | `/data` (`immich-server`) |
 | `postgres-data` | `managed` | `auto` | `/var/lib/postgresql/data` (`database`) |
 | `model-cache` | `managed` | `exclude` | `/cache` (`immich-machine-learning`) |
+| `server-cache` | `managed` | `exclude` | `/cache` (`immich-server`) |
+
+## Upgrading to v4.0.0
+
+- **PostgreSQL 14 → 19:** Existing installs migrate automatically on startup via the `-upgrade` Postgres image (a backup of the old cluster is kept in `14.bak` inside `postgres-data`). Back up your database before upgrading.
+- **Mobile apps:** Immich mobile apps on `v2` are no longer supported by `v4` servers; update mobile clients to `v3` or `v4`.
+- **Machine learning models:** `MACHINE_LEARNING_MODEL_REVISION` now defaults to `v2`, so `immich-machine-learning` will download updated models on first start.
+- **Security headers:** Helmet headers (`IMMICH_HELMET_FILE`) are enabled by default in `v4.0.0`. Set `IMMICH_HELMET_FILE` only if you need custom map tile hosts or cross-origin framing.
 
 ## Validation
 
